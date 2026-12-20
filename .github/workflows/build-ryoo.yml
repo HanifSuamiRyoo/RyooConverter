@@ -1,0 +1,32 @@
+name: Build Ryoo Converter APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Beri izin gradlew
+        run: chmod +x gradlew
+
+      - name: Build module & APK debug
+        run: ./gradlew :library:assembleRelease :ffmpeg:assembleRelease :aria2c:assembleRelease :demo:assembleDebug
+
+      - name: Upload APK ke Artifacts
+        uses: actions/upload-artifact@v6
+        with:
+          name: RyooConverter-v1.0.0-debug
+          path: demo/build/outputs/apk/debug/*.apk
